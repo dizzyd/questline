@@ -41,6 +41,10 @@ public partial class GuiDialogQuestBook : GuiDialog
 
     public override string ToggleKeyCombinationCode => "questline";
 
+    /// <summary>The composer's name, under which the game saves where a movable book was put.</summary>
+    public const string DialogName = "questline-book";
+    const string TitleBarKey = "titlebar";
+
     /// <summary>The book's size and columns for the current window; see <see cref="BookLayout"/>.</summary>
     public BookLayout Layout => BookLayout.For(capi.Render.FrameWidth, capi.Render.FrameHeight, RuntimeEnv.GUIScale, ContentY);
     double RailWidth => Layout.RailWidth;
@@ -142,9 +146,9 @@ public partial class GuiDialogQuestBook : GuiDialog
         ];
         if (client.CanEdit) tabs = [.. tabs, new() { Name = Lang.Get("questline:tab-problems", client.Editor.Problems.Count), DataInt = ProblemsTab }];
 
-        var composer = capi.Gui.CreateCompo("questline-book", dialogBounds)
+        var composer = capi.Gui.CreateCompo(DialogName, dialogBounds)
             .AddShadedDialogBG(bg)
-            .AddDialogTitleBar(Lang.Get("questline:book-title"), () => TryClose())
+            .AddDialogTitleBar(Lang.Get("questline:book-title"), () => TryClose(), key: TitleBarKey)
             .BeginChildElements(bg)
             .AddHorizontalTabs(tabs, ElementBounds.Fixed(0, TabsY, Width - 2 * TextSizeButton - 4, TabsHeight), OnTabClicked,
                 CairoFont.WhiteSmallText(), CairoFont.WhiteSmallText().WithWeight(Cairo.FontWeight.Bold), "tabs");
@@ -195,6 +199,42 @@ public partial class GuiDialogQuestBook : GuiDialog
         tab = index;
         Show();
     }
+
+    #region Placement
+
+    /// <summary>Every frame, for the whole book: the editor's waiting recompose, then the book kept on the screen.</summary>
+    public override void OnRenderGUI(float deltaTime)
+    {
+        // A change from the server while someone is typing waits until they stop, so the field keeps its focus.
+        if (pendingCompose && !InputFocused())
+        {
+            pendingCompose = false;
+            Compose();
+        }
+        KeepOnScreen();
+        base.OnRenderGUI(deltaTime);
+    }
+
+    /// <summary>
+    /// A movable book is kept wholly on the screen, during a drag as well, and the position it's
+    /// moved to is saved. The game guards only a dialog's top-left corner, and the book is nearly
+    /// as wide as the screen, so its title bar's menu and close button could go off the right edge.
+    /// </summary>
+    void KeepOnScreen()
+    {
+        if (SingleComposer?.GetTitleBar(TitleBarKey).Movable != true) return;
+        var bounds = SingleComposer.Bounds;
+        double scale = RuntimeEnv.GUIScale;
+        double x = Math.Clamp(bounds.fixedX, 0, Math.Max(0, (capi.Render.FrameWidth - bounds.OuterWidth) / scale));
+        double y = Math.Clamp(bounds.fixedY, 0, Math.Max(0, (capi.Render.FrameHeight - bounds.OuterHeight) / scale));
+        if (x == bounds.fixedX && y == bounds.fixedY) return;
+        bounds.fixedX = x;
+        bounds.fixedY = y;
+        bounds.CalcWorldBounds();
+        capi.Gui.SetDialogPosition(DialogName, new Vec2i((int)x, (int)y));
+    }
+
+    #endregion
 
     #region Quests tab
 

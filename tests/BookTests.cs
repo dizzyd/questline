@@ -7,6 +7,7 @@ using questline.Server;
 using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
+using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
 using Vintagestory.API.Util;
 using Vintagestory.GameContent;
@@ -792,6 +793,69 @@ namespace Questline.Tests
                 Lang.ChangeLanguage(language);
                 Book.ForgetViews();
             }
+        }
+
+        /// <summary>
+        /// A movable book stays wholly on the screen: one saved off the edge opens inside it, and a
+        /// drag past the edge stops there and still drags back. The game itself keeps only the
+        /// top-left corner on, which let the title bar's menu and close button go off the right.
+        /// </summary>
+        [VsTest(TimeoutMs = 30000)]
+        public async Task AMovedBookStaysOnTheScreen()
+        {
+            await OnClient();
+            var saved = Capi.Gui.GetDialogPosition(GuiDialogQuestBook.DialogName);
+            try
+            {
+                double scale = RuntimeEnv.GUIScale;
+                int frameW = Capi.Render.FrameWidth, frameH = Capi.Render.FrameHeight;
+                Capi.Gui.SetDialogPosition(GuiDialogQuestBook.DialogName, new Vec2i((int)(frameW / scale) - 100, (int)(frameH / scale) - 50));
+                Book.TryOpen();
+                await Frames.Wait(5);
+                AssertOnScreen("opened from a saved position off the edge");
+
+                await DragTitleBar(2 * frameW);
+                AssertOnScreen("dragged far to the right");
+                double pushedRightX = Book.SingleComposer.Bounds.absX;
+
+                await DragTitleBar(-200);
+                double draggedBackX = Book.SingleComposer.Bounds.absX;
+                Assert.True(draggedBackX < pushedRightX, $"dragged back left from {pushedRightX:F0} to {draggedBackX:F0}");
+                AssertOnScreen("dragged back");
+            }
+            finally
+            {
+                Capi.Gui.SetDialogPosition(GuiDialogQuestBook.DialogName, saved);
+                Book.TryClose();
+            }
+        }
+
+        static void AssertOnScreen(string when)
+        {
+            var b = Book.SingleComposer.Bounds;
+            Assert.Equal(EnumDialogArea.None, b.Alignment, $"{when}: movable");
+            Assert.True(b.absX >= 0 && b.absY >= 0 && b.absX + b.OuterWidth <= Capi.Render.FrameWidth && b.absY + b.OuterHeight <= Capi.Render.FrameHeight,
+                $"{when}: book at ({b.absX:F0},{b.absY:F0}) {b.OuterWidth:F0}x{b.OuterHeight:F0} on a {Capi.Render.FrameWidth}x{Capi.Render.FrameHeight} screen");
+            var pos = Capi.Gui.GetDialogPosition(GuiDialogQuestBook.DialogName);
+            Assert.True(pos != null && pos.X == (int)b.fixedX && pos.Y == (int)b.fixedY, $"{when}: saved {pos}, at ({b.fixedX:F0},{b.fixedY:F0})");
+        }
+
+        /// <summary>A drag on the title bar, left of its menu, handed to the book in steps as the game's GUI system does.</summary>
+        static async Task DragTitleBar(int dx)
+        {
+            var b = Book.SingleComposer.Bounds;
+            int x = (int)b.absX + 30, y = (int)b.absY + 15;
+            await Input.MouseMove(x, y);
+            await Frames.Wait(1);
+            Book.OnMouseDown(new MouseEvent(x, y, EnumMouseButton.Left, 0));
+            await Frames.Wait(1);
+            for (int i = 1; i <= 5; i++)
+            {
+                Book.OnMouseMove(new MouseEvent(x + dx * i / 5, y, EnumMouseButton.Left, 0));
+                await Frames.Wait(1);
+            }
+            Book.OnMouseUp(new MouseEvent(x + dx, y, EnumMouseButton.Left, 0));
+            await Frames.Wait(2);
         }
 
         /// <summary>

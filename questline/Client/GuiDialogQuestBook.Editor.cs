@@ -100,17 +100,6 @@ public partial class GuiDialogQuestBook
     bool InputFocused() => SingleComposer != null && inputKeys.Any(k =>
         SingleComposer.GetElement(k) is { HasFocus: true });
 
-    public override void OnRenderGUI(float deltaTime)
-    {
-        // A change from the server while someone is typing waits until they stop, so the field keeps its focus.
-        if (pendingCompose && !InputFocused())
-        {
-            pendingCompose = false;
-            Compose();
-        }
-        base.OnRenderGUI(deltaTime);
-    }
-
     #region Layout
 
     List<ChapterDef> EditableChapters()
