@@ -1,0 +1,8 @@
+{
+  "type": "content",
+  "modid": "examplemod",
+  "name": "Questline addon example",
+  "version": "1.0.0",
+  "side": "Universal",
+  "dependencies": { "game": "1.22.0" }
+}

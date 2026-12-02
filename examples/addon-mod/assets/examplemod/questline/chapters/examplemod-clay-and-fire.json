@@ -1,0 +1,19 @@
+{
+  "extends": "questline:clay-and-fire",
+  "quests": [
+    {
+      "id": "questline:fire-pot",
+      "pos": [6, 3.0],
+      "requires": "questline:fire-pottery",
+      "page": [ { "type": "text", "lang": "fire-pot-examplemod" } ],
+      "tasks": [ { "type": "obtain", "item": "game:claypot-*-fired" } ],
+      "rewards": [ { "type": "item", "item": "game:redmeat-raw", "count": 2 } ]
+    },
+    {
+      "id": "cast-pot",
+      "pos": [8, 3.0],
+      "requires": "questline:fire-pot",
+      "tasks": [ { "type": "obtain", "item": "game:ingot-copper" } ]
+    }
+  ]
+}
