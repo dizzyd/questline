@@ -44,5 +44,33 @@ namespace Questline.Tests
             Assert.True(checker.SequenceEqual(server), "the same problems");
             Assert.Equal(Engine.Registry.Quests.Keys.Count(k => k.StartsWith("qltest:")), registry.Quests.Count, "the same quests load");
         }
+
+        /// <summary>
+        /// examples/addon-mod, the addon the README points other mods' authors at, checks clean
+        /// beside Questline's own chapters: it adds its quest to a base chapter and its copy of
+        /// fire-pot replaces Questline's.
+        /// </summary>
+        [VsTest(TimeoutMs = 120000)]
+        public async Task TheExampleAddonChecksClean()
+        {
+            await OnServer();
+            var fixture = Sapi.ModLoader.GetMod("qltest");
+            if (fixture == null) Skip("the qltest fixture isn't loaded; pass --mods tests/fixtures/Mods");
+
+            // The fixture sits in the repo at tests/fixtures/Mods/qltest, and the example beside tests/.
+            var repo = new DirectoryInfo(fixture.SourcePath);
+            while (repo != null && !Directory.Exists(Path.Combine(repo.FullName, "examples", "addon-mod"))) repo = repo.Parent;
+            if (repo == null) Skip($"no examples/addon-mod above {fixture.SourcePath}");
+
+            var snapshot = GameSnapshot.FromJson(Engine.Snapshot().ToJson());
+            var (registry, problems) = new PackFacts(snapshot,
+                [Path.Combine(repo.FullName, "questline"), Path.Combine(repo.FullName, "examples", "addon-mod")]).Check(Sapi.Logger);
+
+            foreach (var p in problems) Log("problem: " + p);
+            Assert.Equal(0, problems.Count, "problems");
+            Assert.True(registry.Get("examplemod:cast-pot") != null, "the example's own quest loads");
+            Assert.Equal("questline:clay-and-fire", registry.ChaptersById.Values.First(c => c.Quests.Any(q => q.Id == "examplemod:cast-pot")).Id, "in the chapter it extends");
+            Assert.True(registry.Get("questline:fire-pot")?.Page.Any(b => b.Lang == "examplemod:fire-pot-examplemod") == true, "its fire-pot replaces Questline's");
+        }
     }
 }
