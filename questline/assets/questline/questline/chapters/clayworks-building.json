@@ -1,0 +1,30 @@
+{
+    "id": "clayworks-building",
+    "extends": "building",
+    "requiresMod": [
+        "clayworks"
+    ],
+    "quests": [
+        {
+            "id": "make-oil-lamp",
+            "pos": [
+                0,
+                6.0
+            ],
+            "requires": "fire-pottery",
+            "tasks": [
+                {
+                    "type": "obtain",
+                    "item": "*:@oillamp-(?!.*raw).*"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:fat",
+                    "count": 2
+                }
+            ]
+        }
+    ]
+}

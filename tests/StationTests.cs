@@ -129,26 +129,35 @@ namespace Questline.Tests
             Assert.Equal(recipe.Output.ResolvedItemstack.StackSize, Progress("knap"));
         }
 
+        /// <summary>
+        /// The station's quest counts clay forming in any domain: Clayworks makes everything
+        /// clay-formed under its own codes, and with it loaded this recipe is one of those.
+        /// </summary>
         [VsTest]
         public void FinishingAClayFormCountsEvenForPottery()
         {
-            World.SetBlock("game:clayform", P(7, 1, 3));
-            var form = World.BE<BlockEntityClayForm>(P(7, 1, 3));
             // Ground-storable pottery is the case the game's own event misses.
             var recipe = Sapi.GetClayformingRecipes().First(r =>
                 r.Output.ResolvedItemstack?.Collectible.GetBehavior<CollectibleBehaviorGroundStorable>() != null);
             Log($"recipe: {recipe.Output.ResolvedItemstack.Collectible.Code}");
 
+            FinishClayForm(P(7, 1, 3), recipe, Me);
+
+            Assert.Equal(recipe.Output.ResolvedItemstack.StackSize, Progress("clayform"));
+        }
+
+        /// <summary>A clay form set up at a position with every voxel of a recipe in place, then finished by a player.</summary>
+        public static void FinishClayForm(BlockPos pos, ClayFormingRecipe recipe, IPlayer by)
+        {
+            World.SetBlock("game:clayform", pos);
+            var form = World.BE<BlockEntityClayForm>(pos);
             Field(typeof(BlockEntityClayForm), "selectedRecipeId").SetValue(form, recipe.RecipeId);
             Field(typeof(BlockEntityClayForm), "selectedRecipe").SetValue(form, recipe);
             for (int x = 0; x < 16; x++)
                 for (int y = 0; y < 16; y++)
                     for (int z = 0; z < 16; z++)
                         form.Voxels[x, y, z] = recipe.Voxels[x, y, z];
-
-            form.CheckIfFinished(Me, 0);
-
-            Assert.Equal(recipe.Output.ResolvedItemstack.StackSize, Progress("clayform"));
+            form.CheckIfFinished(by, 0);
         }
 
         [VsTest]

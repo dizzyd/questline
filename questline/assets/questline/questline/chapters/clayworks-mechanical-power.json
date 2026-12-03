@@ -1,0 +1,33 @@
+{
+    "id": "clayworks-mechanical-power",
+    "extends": "mechanical-power",
+    "requiresMod": [
+        "clayworks"
+    ],
+    "quests": [
+        {
+            "id": "form-helve-mold",
+            "pos": [
+                0,
+                7.5
+            ],
+            "requires": [
+                "form-mold",
+                "alloy-bronze"
+            ],
+            "tasks": [
+                {
+                    "type": "clayform",
+                    "item": "clayworks:toolmold-raw-*-helvehammer"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:charcoal",
+                    "count": 8
+                }
+            ]
+        }
+    ]
+}

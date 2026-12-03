@@ -1,0 +1,229 @@
+{
+    "id": "clayworks-clay-and-fire",
+    "extends": "clay-and-fire",
+    "requiresMod": [
+        "clayworks"
+    ],
+    "quests": [
+        {
+            "id": "form-bowl",
+            "pos": [
+                2,
+                -1.5
+            ],
+            "requires": "find-clay",
+            "page": [
+                {
+                    "type": "text",
+                    "lang": "form-bowl-clayworks"
+                }
+            ],
+            "tasks": [
+                {
+                    "type": "clayform",
+                    "item": "clayworks:bowl-raw-*"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:drygrass",
+                    "count": 6
+                }
+            ]
+        },
+        {
+            "id": "form-pot",
+            "pos": [
+                2,
+                1.5
+            ],
+            "requires": "find-clay",
+            "tasks": [
+                {
+                    "type": "clayform",
+                    "item": "clayworks:claypot-raw-*"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:stick",
+                    "count": 6
+                }
+            ]
+        },
+        {
+            "id": "form-vessel",
+            "pos": [
+                2,
+                4.5
+            ],
+            "requires": "find-clay",
+            "page": [
+                {
+                    "type": "text",
+                    "lang": "form-vessel-clayworks"
+                }
+            ],
+            "tasks": [
+                {
+                    "type": "clayform",
+                    "item": "clayworks:emptyvessel-raw-*"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:firewood",
+                    "count": 6
+                }
+            ]
+        },
+        {
+            "id": "fire-pottery",
+            "pos": [
+                4,
+                0.0
+            ],
+            "requires": [
+                "form-bowl",
+                "form-pot",
+                "make-firestarter"
+            ],
+            "tasks": [
+                {
+                    "type": "obtain",
+                    "item": "*:@bowl-.*-fired\\d?"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:seeds-carrot",
+                    "count": 2
+                }
+            ]
+        },
+        {
+            "id": "make-bricks",
+            "pos": [
+                6,
+                -3.0
+            ],
+            "requires": "fire-pottery",
+            "tasks": [
+                {
+                    "type": "obtain",
+                    "item": "*:@(rawbrick|brick-raw)-.*",
+                    "count": 8
+                },
+                {
+                    "type": "obtain",
+                    "item": "game:burnedbrick-*",
+                    "count": 8
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:gear-rusty",
+                    "count": 1
+                }
+            ]
+        },
+        {
+            "id": "make-jug",
+            "pos": [
+                6,
+                -1.5
+            ],
+            "requires": "fire-pottery",
+            "tasks": [
+                {
+                    "type": "obtain",
+                    "item": "*:@jug-.*-fired\\d?"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:seeds-onion",
+                    "count": 2
+                }
+            ]
+        },
+        {
+            "id": "make-watering-can",
+            "pos": [
+                6,
+                1.5
+            ],
+            "requires": "fire-pottery",
+            "tasks": [
+                {
+                    "type": "obtain",
+                    "item": "*:@wateringcan(colored)?-.*-fired\\d?"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:seeds-turnip",
+                    "count": 2
+                }
+            ]
+        },
+        {
+            "id": "make-planter",
+            "pos": [
+                6,
+                4.5
+            ],
+            "requires": "fire-pottery",
+            "tasks": [
+                {
+                    "type": "place",
+                    "block": "*:@(clayplanter|plantercolored)-.*-fired\\d?"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:seeds-cabbage",
+                    "count": 2
+                }
+            ]
+        },
+        {
+            "id": "place-vessel",
+            "pos": [
+                6,
+                6.0
+            ],
+            "requires": [
+                "form-vessel",
+                "fire-pottery"
+            ],
+            "page": [
+                {
+                    "type": "text",
+                    "lang": "place-vessel-clayworks"
+                }
+            ],
+            "tasks": [
+                {
+                    "type": "place",
+                    "block": "*:@storagevessel(-.*-fired|fired\\d-.*)"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:gear-rusty",
+                    "count": 1
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,30 @@
+{
+    "id": "clayworks-orchards",
+    "extends": "orchards",
+    "requiresMod": [
+        "clayworks"
+    ],
+    "quests": [
+        {
+            "id": "make-flowerpot",
+            "pos": [
+                0,
+                6.0
+            ],
+            "requires": "fire-pottery",
+            "tasks": [
+                {
+                    "type": "place",
+                    "block": "*:@flowerpot(colored)?-.*-fired\\d?"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:gear-rusty",
+                    "count": 1
+                }
+            ]
+        }
+    ]
+}

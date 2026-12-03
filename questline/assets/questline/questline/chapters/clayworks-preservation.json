@@ -1,0 +1,94 @@
+{
+    "id": "clayworks-preservation",
+    "extends": "preservation",
+    "requiresMod": [
+        "clayworks"
+    ],
+    "quests": [
+        {
+            "id": "form-crock",
+            "pos": [
+                0,
+                3.0
+            ],
+            "requires": "form-bowl",
+            "tasks": [
+                {
+                    "type": "clayform",
+                    "item": "clayworks:crock-raw-*"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:firewood",
+                    "count": 6
+                }
+            ]
+        },
+        {
+            "id": "fire-crock",
+            "pos": [
+                2,
+                3.0
+            ],
+            "requires": "form-crock",
+            "tasks": [
+                {
+                    "type": "obtain",
+                    "item": "*:@crock-(.*-fired|fired\\d-.*)"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:fat",
+                    "count": 2
+                }
+            ]
+        },
+        {
+            "id": "stock-cellar",
+            "pos": [
+                6,
+                4.5
+            ],
+            "requires": [
+                "seal-crock",
+                "make-shelf",
+                "build-cellar"
+            ],
+            "tasks": [
+                {
+                    "type": "place",
+                    "block": "*:@crock-(.*-fired|fired\\d-.*)",
+                    "count": 4
+                }
+            ],
+            "shape": "gear",
+            "size": 1.25,
+            "rewards": [
+                {
+                    "type": "choice",
+                    "options": [
+                        {
+                            "type": "item",
+                            "item": "game:salt",
+                            "count": 12
+                        },
+                        {
+                            "type": "item",
+                            "item": "game:fat",
+                            "count": 6
+                        },
+                        {
+                            "type": "item",
+                            "item": "game:gear-rusty",
+                            "count": 6
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

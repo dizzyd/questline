@@ -175,6 +175,13 @@ game install on the box (`~/.cairn/games/1.22.6/questline-*.png`).
   `tests/fixtures/fetch.sh` and add `--mods "$HOME/vstestkit-questline/mods/questline/tests/fixtures/Toolsmith"`
   for `ToolsmithTests`, which skip without it. It is kept out of `fixtures/Mods` so the other
   suites run on a vanilla game.
+- **Clayworks is tested the same way, from `tests/fixtures/Clayworks`**, not with the addon mods:
+  it conflicts with Bricklayers. It patches the game's clay-forming recipes to make wet items of its
+  own, so its addon replaces the clay quests that breaks and adds none. Natural clay dries into the
+  game's raw items and fires as they do; dyed clay stays Clayworks' through the kiln, so the fired
+  quests take any domain (`*:@bowl-.*-fired\d?`). Each replacement is a copy of its base quest, and
+  `ReplacementsDifferFromTheirBaseOnlyInTasksAndPage` fails when the base changes and the copy doesn't.
+  `ClayworksTests` skip without it.
 - **Tests write `VsTestkit.Testing.Gui` in full.** A pack mod (`gui`) has a top-level `Gui`
   namespace, which hides the testkit's class, and an alias can't share its name.
 - **The book draws in the handbook's layer** (`DrawOrder` 0.2, with chests, barrels and firepits),

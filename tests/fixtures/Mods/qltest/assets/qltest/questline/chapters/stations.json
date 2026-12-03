@@ -53,7 +53,7 @@
             "tasks": [
                 {
                     "type": "clayform",
-                    "item": "game:*",
+                    "item": "*:*",
                     "count": 100000
                 }
             ]

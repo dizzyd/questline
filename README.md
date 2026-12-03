@@ -80,8 +80,9 @@ Every phase of the roadmap, minus the VS Quest importer:
   Foods (with A Culinary Artillery and its modules), Hex's Mech, Seafarer, Bricklayers, Charcoal
   Kiln, Wool, Tailor's Delight, From Golden Combs and Better Ruins (its ruins, hidden places and the
   far story locations its maps lead to). 194 quests in all; a chapter file can
-  `extend` a base chapter and replace a base quest whose mechanic the mod changes. Other
-  mods can ship their own the same way: see [`examples/addon-mod`](examples/addon-mod)
+  `extend` a base chapter and replace a base quest whose mechanic the mod changes. Clayworks
+  changes the clay quests that way: its wet clay, dyed pottery and two-part storage vessels
+  count. Other mods can ship their own the same way: see [`examples/addon-mod`](examples/addon-mod)
 - A goal planner: "Plan how to make this" on an item page works it back through the recipe
   graph to what the player carries. `RevealLevel` in `ModConfig/questline.json` caps what it
   shows: `guide` (every step and recipe), `hints` (the default: what to get next, not how) or

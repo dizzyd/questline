@@ -1,0 +1,72 @@
+{
+    "id": "clayworks-copper-age",
+    "extends": "copper-age",
+    "requiresMod": [
+        "clayworks"
+    ],
+    "quests": [
+        {
+            "id": "form-crucible",
+            "pos": [
+                0,
+                3.0
+            ],
+            "requires": "fire-pottery",
+            "tasks": [
+                {
+                    "type": "clayform",
+                    "item": "clayworks:crucible-raw-*"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:firewood",
+                    "count": 6
+                }
+            ]
+        },
+        {
+            "id": "form-mold",
+            "pos": [
+                0,
+                4.5
+            ],
+            "requires": "fire-pottery",
+            "tasks": [
+                {
+                    "type": "clayform",
+                    "item": "clayworks:toolmold-raw-*"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:firewood",
+                    "count": 6
+                }
+            ]
+        },
+        {
+            "id": "form-ingot-mold",
+            "pos": [
+                4,
+                6.0
+            ],
+            "requires": "fire-metalwork",
+            "tasks": [
+                {
+                    "type": "clayform",
+                    "item": "clayworks:ingotmold-raw-*"
+                }
+            ],
+            "rewards": [
+                {
+                    "type": "item",
+                    "item": "game:charcoal",
+                    "count": 4
+                }
+            ]
+        }
+    ]
+}
