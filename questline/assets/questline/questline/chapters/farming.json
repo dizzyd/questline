@@ -101,7 +101,7 @@
             ],
             "tasks": [
                 {
-                    "type": "obtain",
+                    "type": "harvest",
                     "item": "game:grain-*",
                     "count": 16
                 }
@@ -123,7 +123,7 @@
             "requires": "harvest-grain",
             "tasks": [
                 {
-                    "type": "obtain",
+                    "type": "harvest",
                     "item": "game:vegetable-*",
                     "count": 12,
                     "name": "questline:name-any-vegetable"
@@ -247,14 +247,14 @@
             "size": 1.25,
             "tasks": [
                 {
-                    "type": "obtain",
+                    "type": "harvest",
                     "item": "game:grain-*",
-                    "count": 32
+                    "count": 64
                 },
                 {
-                    "type": "obtain",
+                    "type": "harvest",
                     "item": "game:vegetable-*",
-                    "count": 24,
+                    "count": 48,
                     "name": "questline:name-any-vegetable"
                 }
             ],

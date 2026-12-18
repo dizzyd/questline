@@ -111,6 +111,32 @@
                     "unchecked": true
                 }
             ]
+        },
+        {
+            "id": "check-harvest-flint",
+            "pos": [
+                6,
+                0
+            ],
+            "tasks": [
+                {
+                    "type": "harvest",
+                    "item": "game:flint"
+                }
+            ]
+        },
+        {
+            "id": "check-harvest-grain",
+            "pos": [
+                8,
+                0
+            ],
+            "tasks": [
+                {
+                    "type": "harvest",
+                    "item": "game:grain-spelt"
+                }
+            ]
         }
     ]
 }

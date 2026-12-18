@@ -702,6 +702,7 @@
     "task-place": "Așază: {0}",
     "task-break": "Sparge: {0}",
     "task-ignite": "Aprinde {0}",
+    "task-harvest": "Recoltează {0} de pe teren arabil",
     "type-ignite": "Aprindere",
     "name-any-fruit": "orice fruct",
     "name-any-vegetable": "orice legumă",

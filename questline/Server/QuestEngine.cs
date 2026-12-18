@@ -47,7 +47,7 @@ public partial class QuestEngine
 
     // Task types a player's history records. Obtain follows the inventory instead, and a checkbox
     // has nothing to remember.
-    static readonly HashSet<string> HistoryTypes = ["kill", "mount", "place", "break", "ignite", "craft", "knap", "clayform", "smith", "cook", "smelt", "trade", "visit", "custom"];
+    static readonly HashSet<string> HistoryTypes = ["kill", "mount", "place", "break", "ignite", "harvest", "craft", "knap", "clayform", "smith", "cook", "smelt", "trade", "visit", "custom"];
     static bool FromHistory(TaskDef task) => HistoryTypes.Contains(task.Type) || OnceIsEnough(task);
 
     /// <summary>

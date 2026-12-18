@@ -702,6 +702,7 @@
     "task-place": "{0} 설치",
     "task-break": "{0} 부수기",
     "task-ignite": "{0}에 불 붙이기",
+    "task-harvest": "경작지에서 {0} 수확하기",
     "type-ignite": "점화",
     "name-any-fruit": "아무 과일",
     "name-any-vegetable": "아무 야채",

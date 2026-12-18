@@ -702,6 +702,7 @@
     "task-place": "วาง {0}",
     "task-break": "ทุบ {0}",
     "task-ignite": "จุดไฟ{0}",
+    "task-harvest": "เก็บเกี่ยว{0}จากพื้นที่เพาะปลูก",
     "type-ignite": "จุดไฟ",
     "name-any-fruit": "ผลไม้ชนิดใดก็ได้",
     "name-any-vegetable": "พืชผักชนิดใดก็ได้",

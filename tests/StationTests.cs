@@ -34,7 +34,7 @@ namespace Questline.Tests
         static MethodInfo Method(System.Type type, string name) => type.GetMethod(name, Any);
 
         /// <summary>The methods StationPatches patches: three more of Toolsmith's when it's installed.</summary>
-        public static int StationPatchCount(ICoreAPI api) => 10 + (api.ModLoader.IsModEnabled("toolsmith") ? 3 : 0) + StationPatches.IgniteTargets().Count();
+        public static int StationPatchCount(ICoreAPI api) => 11 + (api.ModLoader.IsModEnabled("toolsmith") ? 3 : 0) + StationPatches.IgniteTargets().Count();
 
         static int Progress(string type) => Engine.ProgressOf(Me.PlayerUID).Find("qltest:station-" + type)?.Tasks[0] ?? 0;
 
@@ -299,6 +299,76 @@ namespace Questline.Tests
             Me.WorldData.CurrentGameMode = mode;
             try { Sapi.World.BlockAccessor.GetBlock(pos).OnBlockBroken(Sapi.World, pos, Me); }
             finally { Me.WorldData.CurrentGameMode = was; }
+        }
+
+        /// <summary>
+        /// A crop on farmland is a harvest, credited with what it drops; the same crop growing wild
+        /// is foraging, and so is any crop broken in creative.
+        /// </summary>
+        [VsTest]
+        public void OnlyCropsOnFarmlandCountAsHarvests()
+        {
+            var farmed = Crop(P(3, 1, 11), "game:farmland-moist-medium");
+            BreakAs(EnumGameMode.Survival, farmed);
+            int harvested = Progress("harvest");
+            Log($"a farmed spelt crop credited {harvested}");
+            Assert.True(harvested > 0, "a ripe crop on farmland");
+            Assert.True(Engine.ProgressOf(Me.PlayerUID).History.ContainsKey(PlayerProgress.HistoryKey("harvest", "game:grain-spelt")), "credited with its grain");
+
+            // A wild crop gives less, but still gives: otherwise this would pass with nothing to refuse.
+            var wild = Crop(P(5, 1, 11), "game:soil-medium-none");
+            foreach (var left in LooseAround(wild)) left.Die(EnumDespawnReason.Removed);   // a past run's
+            BreakAs(EnumGameMode.Survival, wild);
+            Assert.True(DroppedAround(wild) > 0, "the wild crop dropped something");
+            Assert.Equal(harvested, Progress("harvest"), "a wild crop");
+
+            // The game asks a creative break for no drops at all; this holds that it still doesn't.
+            BreakAs(EnumGameMode.Creative, Crop(P(7, 1, 11), "game:farmland-moist-medium"));
+            Assert.Equal(harvested, Progress("harvest"), "a creative break");
+        }
+
+        /// <summary>A scythe breaks the crops around the one it hits, and each is credited with what it dropped.</summary>
+        [VsTest]
+        public void AScytheHarvestsEveryCropItCuts()
+        {
+            var first = Crop(P(9, 1, 14), "game:farmland-moist-medium");
+            var second = Crop(P(10, 1, 14), "game:farmland-moist-medium");
+            foreach (var left in LooseAround(first, 1.6)) left.Die(EnumDespawnReason.Removed);   // a past run's
+            var hand = Me.InventoryManager.ActiveHotbarSlot;
+            var held = hand.Itemstack;
+            var was = Me.WorldData.CurrentGameMode;
+            hand.Itemstack = World.Stack("game:scythe-copper");
+            Me.WorldData.CurrentGameMode = EnumGameMode.Survival;
+            try
+            {
+                var selection = new BlockSelection { Position = first, HitPosition = new Vec3d(0.5, 0.1, 0.5) };
+                hand.Itemstack.Collectible.OnBlockBrokenWith(Sapi.World, Me.Entity, hand, selection);
+            }
+            finally { (hand.Itemstack, Me.WorldData.CurrentGameMode) = (held, was); }
+
+            Assert.Equal(0, Sapi.World.BlockAccessor.GetBlock(first).BlockId, "the crop hit");
+            Assert.Equal(0, Sapi.World.BlockAccessor.GetBlock(second).BlockId, "the crop beside it");
+            int dropped = DroppedAround(first, 1.6);
+            Log($"two crops dropped {dropped}");
+            Assert.Equal(dropped, Progress("harvest"), "every drop of both crops");
+        }
+
+        /// <summary>
+        /// How much spelt lies loose within reach of a block. Only spelt: a scythe also cuts any
+        /// grass nearby, which drops things no harvest should count.
+        /// </summary>
+        static int DroppedAround(BlockPos pos, double reach = 0.9) => LooseAround(pos, reach)
+            .Select(e => e.Itemstack).Where(s => s?.Collectible.Code.Path.EndsWith("-spelt") == true).Sum(s => s.StackSize);
+
+        static EntityItem[] LooseAround(BlockPos pos, double reach = 0.9) => Sapi.World
+            .GetEntitiesAround(pos.ToVec3d().Add(0.5, 0.5, 0.5), (float)reach, 1, e => e is EntityItem { Alive: true })
+            .Cast<EntityItem>().ToArray();
+
+        static BlockPos Crop(BlockPos pos, string ground)
+        {
+            World.SetBlock(ground, pos.DownCopy());
+            World.SetBlock("game:crop-spelt-9", pos);
+            return pos;
         }
 
         [VsTest]

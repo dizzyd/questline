@@ -30,7 +30,7 @@ public class GraphChecks
         "game:clutter-devastation*", "game:eidolon*", "game:erel*",
     ];
 
-    // The graph edge kinds each station task is credited from.
+    // The graph edge kinds each task type is credited from.
     static readonly Dictionary<string, string[]> MethodKinds = new()
     {
         ["craft"] = ["grid"],
@@ -40,8 +40,18 @@ public class GraphChecks
         ["clayform"] = ["clayforming"],
         ["cook"] = ["heat-cook", "heat-bake", "heat-smelt", "heat-convert", "heat-fire", "cooking"],
         ["smelt"] = ["cast", "heat-smelt"],
+        ["harvest"] = ["drop"],
     };
-    static readonly HashSet<string> ItemTasks = ["obtain", "craft", "smith", "knap", "clayform", "cook", "smelt", "trade"];
+
+    /// <summary>
+    /// The edges a task of this type can be credited from. A harvest is a crop's drop, and the graph
+    /// keeps no block classes, so a crop is known by its code (game:crop-spelt-9, a mod's crop-*);
+    /// without that, anything a block drops (flint, sticks) would pass for a harvest.
+    /// </summary>
+    static bool Credits(string type, GraphEdge edge) =>
+        MethodKinds.TryGetValue(type, out var kinds) && kinds.Contains(edge.Kind)
+        && (type != "harvest" || edge.Source?[(edge.Source.IndexOf(':') + 1)..].StartsWith("crop-") == true);
+    static readonly HashSet<string> ItemTasks = ["obtain", "harvest", "craft", "smith", "knap", "clayform", "cook", "smelt", "trade"];
 
     readonly QuestRegistry registry;
     readonly RecipeGraph graph;
@@ -80,7 +90,7 @@ public class GraphChecks
                     Problems.Add($"{quest.Id}: nothing in the game makes, drops or places {task.Target}");
                     continue;
                 }
-                if (MethodKinds.TryGetValue(task.Type, out var kinds) && !matches.Any(code => graph.MadeBy(code).Any(e => kinds.Contains(e.Kind))))
+                if (MethodKinds.ContainsKey(task.Type) && !matches.Any(code => graph.MadeBy(code).Any(e => Credits(task.Type, e))))
                 {
                     Problems.Add($"{quest.Id}: {task.Type} task for {task.Target}, which nothing makes that way");
                 }

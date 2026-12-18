@@ -702,6 +702,7 @@
     "task-place": "Postaw: {0}",
     "task-break": "Zniszcz: {0}",
     "task-ignite": "Rozpal: {0}",
+    "task-harvest": "Zbierz z pola uprawnego: {0}",
     "type-ignite": "Rozpalanie",
     "name-any-fruit": "dowolny owoc",
     "name-any-vegetable": "dowolne warzywo",

@@ -702,6 +702,7 @@
     "task-place": "Placera: {0}",
     "task-break": "Bryt: {0}",
     "task-ignite": "Tänd {0}",
+    "task-harvest": "Skörda {0} från odlingsmark",
     "type-ignite": "Tänd",
     "name-any-fruit": "valfri frukt",
     "name-any-vegetable": "valfri grönsak",

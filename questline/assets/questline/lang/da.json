@@ -702,6 +702,7 @@
     "task-place": "Placér: {0}",
     "task-break": "Bræk: {0}",
     "task-ignite": "Tænd {0}",
+    "task-harvest": "Høst {0} fra landbrugsjord",
     "type-ignite": "Tænd",
     "name-any-fruit": "enhver frugt",
     "name-any-vegetable": "enhver grøntsag",

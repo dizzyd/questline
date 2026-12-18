@@ -702,6 +702,7 @@
     "task-place": "Yerleştir: {0}",
     "task-break": "Kır: {0}",
     "task-ignite": "{0} yakın",
+    "task-harvest": "Tarım arazisinden {0} hasat edin",
     "type-ignite": "Yakma",
     "name-any-fruit": "herhangi bir meyve",
     "name-any-vegetable": "herhangi bir sebze",

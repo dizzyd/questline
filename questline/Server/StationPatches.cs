@@ -11,12 +11,12 @@ using Vintagestory.GameContent;
 namespace questline.Server;
 
 /// <summary>
-/// Crafting stations have no shared "made something" event, so each finish is patched. Every
-/// patch is a postfix, with a prefix where the method clears what it made, or a prefix alone
-/// where the method removes the block entity it would read (a bloomery broken). Each reports to
-/// the engine on the server only: in singleplayer both sides run the same patched methods. Where
-/// the method that makes a thing can't see the player, a patch on its caller records who acts
-/// (Toolsmith's workbench).
+/// What the game raises no event for is patched where it happens: each crafting station's finish,
+/// a block lit, a crop harvested. Every patch is a postfix, with a prefix where the method clears
+/// what it made, or a prefix alone where the method removes the block entity it would read (a
+/// bloomery broken). Each reports to the engine on the server only: in singleplayer both sides run
+/// the same patched methods. Where the method that makes a thing can't see the player, a patch on
+/// its caller records who acts (Toolsmith's workbench).
 /// docs/phase1-findings.md has the survey these targets came from.
 /// </summary>
 public static class StationPatches
@@ -266,6 +266,23 @@ public static class StationPatches
         static void Postfix(object[] __args, AssetLocation __state)
         {
             if (__state != null && __args[0] is EntityPlayer { Player: IServerPlayer player }) engine?.Report(player, "ignite", __state, 1);
+        }
+    }
+
+    /// <summary>
+    /// What a crop on farmland gives when a player breaks it, by hand or with a scythe: a harvest
+    /// task's credit, so grain foraged from wild crops doesn't count toward farming it. The game
+    /// works out a crop's drops here, while the crop still stands, and reads the farmland under it
+    /// the same way to tell a farmed crop from a wild one. A break in creative asks for no drops.
+    /// </summary>
+    [HarmonyPatch(typeof(BlockCrop), nameof(BlockCrop.GetDrops))]
+    static class Harvest
+    {
+        static void Postfix(IWorldAccessor world, BlockPos pos, IPlayer byPlayer, ItemStack[] __result)
+        {
+            if (world.Side != EnumAppSide.Server || byPlayer == null || __result == null) return;
+            if (world.BlockAccessor.GetBlockEntity(pos.DownCopy()) is not BlockEntityFarmland) return;
+            foreach (var drop in __result) Credit(byPlayer, "harvest", drop);
         }
     }
 

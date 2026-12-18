@@ -50,7 +50,7 @@
             "requires": "gather-seeds",
             "tasks": [
                 {
-                    "type": "obtain",
+                    "type": "harvest",
                     "item": "game:legume-soybean",
                     "count": 8
                 }

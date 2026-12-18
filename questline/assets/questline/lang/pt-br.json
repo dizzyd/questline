@@ -702,6 +702,7 @@
     "task-place": "Colocar: {0}",
     "task-break": "Quebrar: {0}",
     "task-ignite": "Acenda {0}",
+    "task-harvest": "Colha {0} de terra cultivada",
     "type-ignite": "Acender",
     "name-any-fruit": "qualquer fruta",
     "name-any-vegetable": "qualquer vegetal",

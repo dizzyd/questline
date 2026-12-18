@@ -702,6 +702,7 @@
     "task-place": "設置：{0}",
     "task-break": "壊す：{0}",
     "task-ignite": "{0}に火をつける",
+    "task-harvest": "農地で{0}を収穫する",
     "type-ignite": "点火",
     "name-any-fruit": "いずれかの果物",
     "name-any-vegetable": "いずれかの野菜",

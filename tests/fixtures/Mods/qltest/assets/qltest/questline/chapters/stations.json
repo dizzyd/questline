@@ -99,6 +99,20 @@
                     "count": 100000
                 }
             ]
+        },
+        {
+            "id": "station-harvest",
+            "pos": [
+                14,
+                0
+            ],
+            "tasks": [
+                {
+                    "type": "harvest",
+                    "item": "game:*",
+                    "count": 100000
+                }
+            ]
         }
     ]
 }

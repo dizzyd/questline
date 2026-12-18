@@ -702,6 +702,7 @@
     "task-place": "Place {0}",
     "task-break": "Break {0}",
     "task-ignite": "Light {0}",
+    "task-harvest": "Harvest {0} from farmland",
     "type-ignite": "Light",
     "name-any-fruit": "any fruit",
     "name-any-vegetable": "any vegetable",

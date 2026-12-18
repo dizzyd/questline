@@ -159,7 +159,10 @@ public class PageBlock
 
 public class TaskDef
 {
-    /// <summary>obtain, kill, mount, place, break, ignite, craft, knap, clayform, smith, cook, smelt, trade, visit, custom or checkbox.</summary>
+    /// <summary>Every task type, in the order the editor offers them.</summary>
+    public static readonly string[] Types = ["obtain", "kill", "mount", "place", "break", "ignite", "harvest", "craft", "knap", "clayform", "smith", "cook", "smelt", "trade", "visit", "custom", "checkbox"];
+
+    /// <summary>One of <see cref="Types"/>.</summary>
     public string Type;
     public string Item;
     public string Block;

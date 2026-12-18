@@ -16,7 +16,8 @@ Every phase of the roadmap, minus the VS Quest importer:
   quests it needs are done. Either way a quest still waits for a mod, stage or discovery it needs
 - Tasks: obtain (liquids in a carried bucket count by the litre), kill, mount (rafts, boats,
   elk), place, break, ignite (lighting a firepit, forge, kiln or torch, with anything that lights
-  it), craft (every shift-click batch, and Toolsmith's tools assembled in the hands or on its
+  it), harvest (what a crop on farmland drops when a player breaks it, so wild crops don't
+  count), craft (every shift-click batch, and Toolsmith's tools assembled in the hands or on its
   workbench), knap, clayform, smith, cook (firepit output), smelt (molds and bloomeries), trade
   (bought from a trader), visit (standing inside a structure worldgen placed, each structure
   once), custom, checkbox. The default questline asks to have a thing rather

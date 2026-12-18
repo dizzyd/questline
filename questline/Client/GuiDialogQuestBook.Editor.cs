@@ -25,7 +25,6 @@ public partial class GuiDialogQuestBook
     const int QuestPage = 0, TasksPage = 1, RewardsPage = 2, OptionsPage = 3;
     const double FieldHeight = 28, LabelHeight = 18, RowGap = 6;
 
-    static readonly string[] TaskTypes = ["obtain", "kill", "mount", "place", "break", "ignite", "craft", "knap", "clayform", "smith", "cook", "smelt", "trade", "visit", "custom", "checkbox"];
     static readonly string[] RewardTypes = ["item", "stage"];
     static readonly string[] SizeValues = ["1", "1.25", "1.5", "2"];
 
@@ -369,7 +368,7 @@ public partial class GuiDialogQuestBook
             var task = quest.Tasks[i];
             int index = i;
             AddRowTop(composer, $"edit-task-{i}", y, text.StackFor(task.OnCollectible ? task.Target : null),
-                TaskTypes, Array.IndexOf(TaskTypes, task.Type), task.Count,
+                TaskDef.Types, Array.IndexOf(TaskDef.Types, task.Type), task.Count,
                 stack =>
                 {
                     if (!task.OnCollectible) task.Type = "obtain";

@@ -8,8 +8,8 @@ namespace questline.Server;
 
 /// <summary>
 /// Turns game events into task reports: kill, mount, place and break. Obtain and checkbox tasks
-/// are the engine's own, crafting and trading are <see cref="StationPatches"/>, and visits are
-/// <see cref="VisitTracker"/>.
+/// are the engine's own; crafting, trading, lighting and harvesting have no event, so they are
+/// <see cref="StationPatches"/>; and visits are <see cref="VisitTracker"/>.
 /// </summary>
 public class Trackers(ICoreServerAPI api, QuestEngine engine)
 {

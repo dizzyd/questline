@@ -90,6 +90,9 @@ namespace Questline.Tests
             Assert.False(problems.Any(p => p.StartsWith("qltest:check-spoiler-found-first:")), "a story item behind a discovered gate is fine");
             Assert.False(problems.Any(p => p.StartsWith("qltest:check-late-part:")), "the part itself is fine");
             Assert.False(problems.Any(p => p.StartsWith("qltest:check-unchecked:")), "an unchecked task is the author's word");
+            // Flint drops from a block, but not from a crop, and only a crop's drops are a harvest.
+            Assert.True(problems.Any(p => p.StartsWith("qltest:check-harvest-flint:") && p.Contains("nothing makes that way")), "a harvest task for flint");
+            Assert.False(problems.Any(p => p.StartsWith("qltest:check-harvest-grain:")), "a harvest task for spelt");
         }
 
         /// <summary>
