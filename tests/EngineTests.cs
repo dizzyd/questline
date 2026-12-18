@@ -343,6 +343,16 @@ namespace Questline.Tests
                 Sapi.StoreModConfig(new QuestlineConfig { ItemRewards = false }, QuestlineConfig.FileName);
                 Assert.Equal(null, Engine.ReadConfig());
                 Assert.False(Engine.Config.ItemRewards, "the file's setting");
+                // Strict is read from Locking; written out, it looked like a setting that did nothing.
+                Assert.True(File.ReadAllText(file).Contains("\"Locking\""), "the file has Locking");
+                Assert.False(File.ReadAllText(file).Contains("\"Strict\""), "and not Strict");
+
+                // A file from 0.14.0 that a player set Strict in, expecting it to lock quests.
+                File.WriteAllText(file, "{ \"Locking\": \"open\", \"Strict\": true, \"ItemRewards\": false }");
+                Assert.Equal(null, Engine.ReadConfig());
+                Assert.True(Engine.Config.Strict, "an old Strict: true locks");
+                Assert.True(File.ReadAllText(file).Contains("\"strict\""), "saved back as Locking");
+                Assert.False(File.ReadAllText(file).Contains("\"Strict\""), "without Strict");
 
                 File.WriteAllText(file, "{ not json");
                 Assert.NotNull(Engine.ReadConfig(), "an unreadable file");
