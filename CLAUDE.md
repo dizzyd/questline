@@ -106,6 +106,10 @@ game install on the box (`~/.cairn/games/1.22.6/questline-*.png`).
   fruit"); `PatternTasksNameWhatTheyShare` holds the default questline to one or the other, so the
   book never names one variant ("any blue clay"). A mod's items can break a shared name (with the
   addon mods loaded, `game:clay-*` takes in a clay whose name doesn't say clay), so run it with them too.
+- **Never take `__args` in a patch on a method with a `ref` parameter.** Harmony writes the array,
+  filled before the call, back over the arguments afterwards, undoing what the method set. The ignite
+  patch did, turned every block's `PreventDefault` into `PassThrough`, and a torch then set its own
+  fire on a pit kiln, which burned the kiln and its pottery away (issue #2). Take typed `__0`, `__1`…
 - **Ignite is patched on every block that can be lit,** the game's and every loaded mod's
   (`StationPatches.IgniteTargets`), under the code the block had before it caught. Whatever lights it
   ends in `OnTryIgniteBlockOver`, so another mod's lighter counts. A torch calls that on anything it's

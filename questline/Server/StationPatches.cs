@@ -250,22 +250,26 @@ public static class StationPatches
     {
         static IEnumerable<MethodBase> TargetMethods() => IgniteTargets();
 
-        // By position: mods name the parameters as they like. A torch held to a block calls this
-        // after three seconds whether or not the block could be lit (shift starts it on anything),
-        // so the block is asked first, as a firestarter asks it, and one already burning or with
-        // nothing to burn is no credit.
-        static void Prefix(object __instance, object[] __args, out AssetLocation __state)
+        // By position, since mods name the parameters as they like; the interface fixes their types.
+        // Not __args: the fourth parameter is ref EnumHandling, and Harmony writes the array, filled
+        // before the call, back over it. The block's PreventDefault became PassThrough, and a torch
+        // went on to set a fire of its own on top of a pit kiln, which burned the kiln away (issue #2).
+        static void Prefix(object __instance, EntityAgent __0, BlockPos __1, float __2, out AssetLocation __state)
         {
             __state = null;
-            if (__args[0] is not EntityPlayer { World.Side: EnumAppSide.Server } entity || __args[1] is not BlockPos pos) return;
-            if (__instance is not IIgnitable ignitable || __args[2] is not float seconds) return;
+            var (pos, seconds) = (__1, __2);
+            if (__0 is not EntityPlayer { World.Side: EnumAppSide.Server } entity || pos == null) return;
+            if (__instance is not IIgnitable ignitable) return;
+            // A torch held to a block calls this after three seconds whether or not the block could
+            // be lit (shift starts it on anything), so the block is asked first, as a firestarter
+            // asks it: one already burning or with nothing to burn is no credit.
             if (ignitable.OnTryIgniteBlock(entity, pos, seconds) is not (EnumIgniteState.Ignitable or EnumIgniteState.IgniteNow)) return;
             __state = entity.World.BlockAccessor.GetBlock(pos)?.Code;
         }
 
-        static void Postfix(object[] __args, AssetLocation __state)
+        static void Postfix(EntityAgent __0, AssetLocation __state)
         {
-            if (__state != null && __args[0] is EntityPlayer { Player: IServerPlayer player }) engine?.Report(player, "ignite", __state, 1);
+            if (__state != null && __0 is EntityPlayer { Player: IServerPlayer player }) engine?.Report(player, "ignite", __state, 1);
         }
     }
 

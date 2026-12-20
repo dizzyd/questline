@@ -203,8 +203,10 @@ namespace Questline.Tests
             Assert.Equal(0, Progress("ignite"), "an empty firepit");
 
             World.BE<BlockEntityFirepit>(pos).Inventory[0].Itemstack = World.Stack("game:firewood", 2);
+            handling = EnumHandling.PassThrough;
             ignitable.OnTryIgniteBlockOver(Me.Entity, pos, 5, ref handling);
             Assert.Equal(1, Progress("ignite"));
+            Assert.Equal(EnumHandling.PreventDefault, handling, "the firepit's own answer");
             Assert.True(Engine.ProgressOf(Me.PlayerUID).History.ContainsKey(PlayerProgress.HistoryKey("ignite", "game:firepit-cold")), "kept under the code it had");
 
             // A fire spreading on its own has no one to credit.
@@ -226,8 +228,42 @@ namespace Questline.Tests
             Assert.Equal(0, Progress("ignite"), "a lit torch");
 
             World.SetBlock("game:torch-basic-extinct-up", pos);
+            handling = EnumHandling.PassThrough;
             Ignitable(pos).OnTryIgniteBlockOver(Me.Entity, pos, 5, ref handling);
             Assert.Equal(1, Progress("ignite"), "an extinct one");
+            Assert.Equal(EnumHandling.PreventDefault, handling, "the torch's own answer");
+        }
+
+        /// <summary>
+        /// Issue #2. A pit kiln answers PreventDefault so the torch lighting it sets no fire of its
+        /// own; the patch once wrote PassThrough back over that, and the torch's fire on top burned
+        /// out after 2,000 seconds taking the kiln and its pottery with it. Lit the way a player
+        /// lights it, with a torch held to it, nothing but the kiln may catch.
+        /// </summary>
+        [VsTest]
+        public void LightingAPitKilnWithATorchSetsNoOtherFire()
+        {
+            var pos = P(19, 1, 3);
+            World.SetBlock("game:air", pos.UpCopy());
+            World.SetBlock("game:pitkiln", pos);
+            try
+            {
+                var torch = World.Block("game:torch-basic-lit-up").GetBehavior<BlockBehaviorCanIgnite>();
+                var slot = new DummySlot(World.Stack("game:torch-basic-lit-up"));
+                var aimed = new BlockSelection { Position = pos, Face = BlockFacing.UP, HitPosition = new Vec3d(0.5, 1, 0.5) };
+                var handling = EnumHandling.PassThrough;
+                torch.OnHeldInteractStop(4, slot, Me.Entity, aimed, null, ref handling);
+
+                Assert.True(World.BE<BlockEntityPitKiln>(pos).Lit, "the kiln is lit");
+                Assert.Equal("game:air", World.BlockCode(pos.UpCopy()), "no fire of the torch's own on top");
+                // No credit to check: a kiln with no walls or fuel says it can't be lit, though it
+                // catches when told to. LightingAFirepitCountsAsIgniting covers the credit.
+            }
+            finally
+            {
+                World.SetBlock("game:air", pos);
+                World.SetBlock("game:air", pos.UpCopy());
+            }
         }
 
         static IIgnitable Ignitable(BlockPos pos) => Sapi.World.BlockAccessor.GetBlock(pos).GetInterface<IIgnitable>(Sapi.World, pos);
